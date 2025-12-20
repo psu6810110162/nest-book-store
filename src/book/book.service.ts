@@ -45,7 +45,7 @@ export class BookService {
 
   async incrementLikes(id: string) {
     const book = await this.findOne(id);
-    book.likeCount = Number(book.likeCount) + 1;
+    book.likeCount += 1;
     return await this.bookRepo.save(book);
   }
 }

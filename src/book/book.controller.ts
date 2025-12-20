@@ -32,7 +32,7 @@ export class BookController {
     return this.bookService.remove(id);
   }
 
-  // เพิ่ม Endpoint สำหรับ Like
+  
   @Patch(':id/like')
   likeBook(@Param('id') id: string) {
     return this.bookService.incrementLikes(id);
