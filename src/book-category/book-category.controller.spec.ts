@@ -8,7 +8,7 @@ describe('BookCategoryController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [BookCategoryController],
-      providers: [BookCategoryService],
+      providers: [{ provide: BookCategoryService, useValue: {} }],
     }).compile();
 
     controller = module.get<BookCategoryController>(BookCategoryController);

@@ -4,11 +4,14 @@ import { BookService } from './book.service';
 
 describe('BookController', () => {
   let controller: BookController;
+  const mockBookService = {};
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [BookController],
-      providers: [BookService],
+      providers: [
+        { provide: BookService, useValue: mockBookService },
+      ],
     }).compile();
 
     controller = module.get<BookController>(BookController);

@@ -93,6 +93,74 @@ Nest is an MIT-licensed open source project. It can grow thanks to the sponsors 
 - Website - [https://nestjs.com](https://nestjs.com/)
 - Twitter - [@nestframework](https://twitter.com/nestframework)
 
+## Authentication Lab (Lab Activity 2)
+
+This project includes an implementation of Authentication (JWT) and Role-Based Authorization (RBAC) for the Bookstore API.
+
+Quick start
+
+1. Create a `.env` file at project root (or ensure it exists) and set at least these values:
+
+```env
+DB_HOST=localhost
+DB_PORT=5432
+DB_USERNAME=admin
+DB_PASSWORD=password123
+DB_DATABASE=bookstore_dev
+JWT_SECRET=mySuperSecretKey123
+PORT=3000
+```
+
+2. Install dependencies and start in watch mode:
+
+```bash
+npm install
+npm run start:dev
+```
+
+3. Endpoints
+
+- Health check: `GET /api/health` → returns JSON { status, uptime, timestamp }
+- Login: `POST /api/auth/login` → body: `{ "email": "admin@bookstore.com", "password": "adminpassword" }` → returns `{ "access_token": "..." }`
+- Books: CRUD routes under `/api/book` (create/update/delete require **ADMIN** role)
+- Like book: `PATCH /api/book/:id/like` requires authentication (any user)
+
+cURL examples
+
+Login and get token:
+
+```bash
+curl -s -X POST http://localhost:3000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@bookstore.com","password":"adminpassword"}'
+```
+
+Use token to create a book (Admin only):
+
+```bash
+TOKEN=ey... # Access token from login
+curl -X POST http://localhost:3000/api/book \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"New Book","author":"Author","price":9.99}'
+```
+
+Like a book (must be authenticated):
+
+```bash
+curl -X PATCH http://localhost:3000/api/book/<bookId>/like \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+Postman
+
+A sample Postman collection is included: `postman_collection.json` — import it into Postman and update the `{{baseUrl}}` and `{{token}}` variables.
+
+Testing notes
+
+- An Admin user is seeded automatically on boot if not present: `admin@bookstore.com` / `adminpassword`.
+- Create normal users via `POST /api/users` and use the returned credentials to login.
+
 ## License
 
 Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).

@@ -1,46 +1,28 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
+import { Test, TestingModule } from '@nestjs/testing';
+import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { BookService } from './book.service';
 import { Book } from './entities/book.entity';
-import { CreateBookDto } from './dto/create-book.dto';
-import { UpdateBookDto } from './dto/update-book.dto';
+import { User } from '../users/entities/user.entity';
 
-@Injectable()
-export class BookService {
-  constructor(
-    @InjectRepository(Book)
-    private readonly bookRepo: Repository<Book>, // ดึง Repository ของ Book มาใช้
-  ) {}
+describe('BookService', () => {
+  let service: BookService;
+  const mockBookRepo = {};
+  const mockUserRepo = {};
 
-  
-  async create(createBookDto: CreateBookDto) {
-    const book = this.bookRepo.create(createBookDto); // สร้าง Object หนังสือ
-    return await this.bookRepo.save(book);            // บันทึกลง Database
-  }
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        BookService,
+        { provide: getRepositoryToken(Book), useValue: mockBookRepo },
+        { provide: getRepositoryToken(User), useValue: mockUserRepo },
+      ],
+    }).compile();
 
-  
-  findAll() {
-    return this.bookRepo.find({
-      relations: ['category'], 
-    });
-  }
+    service = module.get<BookService>(BookService);
+  });
 
-  
-  async findOne(id: string) {
-    const book = await this.bookRepo.findOne({
-      where: { id },
-      relations: ['category'],
-    });
-    if (!book) throw new NotFoundException('ไม่พบหนังสือเล่มนี้');
-    return book;
-  }
-
-  
-  async incrementLikes(id: string) {
-    const book = await this.findOne(id);
-    book.likeCount = Number(book.likeCount) + 1;
-    return this.bookRepo.save(book);
-  }
-
-  
-}
+  it('should be defined', () => {
+    expect(service).toBeDefined();
+  });
+});
